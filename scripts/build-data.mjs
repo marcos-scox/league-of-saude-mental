@@ -15,8 +15,7 @@ const fail = (where, msg) => errors.push(`${where}: ${msg}`);
 const PC_ROLES = ['top', 'jungle', 'mid', 'adc', 'support'];
 const WR_ROLES = ['baron', 'jungle', 'mid', 'dragon', 'support'];
 const SPELL_ALIASES = { flash: 'SummonerFlash', ignite: 'SummonerDot', teleport: 'SummonerTeleport', smite: 'SummonerSmite', heal: 'SummonerHeal', barrier: 'SummonerBarrier', exhaust: 'SummonerExhaust', ghost: 'SummonerHaste', cleanse: 'SummonerBoost' };
-// Runas principais (keystones) do Wild Rift depois da reformulação da 7.1.
-const WR_KEYSTONES = ['Conqueror', 'Lethal Tempo', 'Fleet Footwork', 'Electrocute', 'Dark Harvest', 'Hail of Blades', 'Grasp of the Undying', 'Guardian', 'Arcane Comet', 'Summon Aery', 'Phase Rush', 'First Strike'];
+// Runas do Wild Rift e sua classificação ficam validadas pelo catálogo data/wr/runes.txt.
 const WR_SPELLS = ['Flash', 'Ignite', 'Smite', 'Heal', 'Barrier', 'Exhaust', 'Ghost', 'Cleanse'];
 // Nomes do Wild Rift que diferem do PC, para reaproveitar o ícone e o nome em português do item do PC.
 const WR_ITEM_ALIASES = { "Lord Dominik's Regard": "Lord Dominik's Regards", 'Navori Quickblades': 'Navori Flickerblade' };
@@ -101,6 +100,15 @@ async function wr(pcItems, pcChampions) {
   });
   const ids = new Set(roster.map((c) => c.id));
 
+  const wrRuneCatalog = new Map();
+  for (const raw of (await readFile(P('data/wr/runes.txt'), 'utf8')).split('\n')) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    const [name, kind] = split(line, '|');
+    if (!name || !['keystone', 'minor', 'both'].includes(kind)) fail('runes.txt', `tipo de runa inválido em "${line}"`);
+    else wrRuneCatalog.set(norm(name), kind);
+  }
+
   const pcItemByName = new Map(Object.entries(pcItems).map(([id, it]) => [norm(it.nameEn), id]));
   const items = {};
   for (const raw of (await readFile(P('data/wr/items.txt'), 'utf8')).split('\n')) {
@@ -115,11 +123,19 @@ async function wr(pcItems, pcChampions) {
   const builds = {};
   for (const { line, where } of await readLines('data/builds', 'wr')) {
     const f = split(line, '|');
-    if (f.length !== 8) { fail(where, `esperava 8 campos, achei ${f.length}`); continue; }
-    const [champ, role, keystone, spellTxt, bootsTxt, itemTxt, strongTxt, weakTxt] = f;
+    if (f.length !== 9) { fail(where, `esperava 9 campos, achei ${f.length}`); continue; }
+    const [champ, role, runeTxt, spellTxt, bootsTxt, itemTxt, strongTxt, weakTxt, fallbackRole] = f;
     if (!ids.has(champ)) fail(where, `campeão fora do roster do WR "${champ}"`);
     if (!WR_ROLES.includes(role)) fail(where, `rota inválida "${role}"`);
-    if (!WR_KEYSTONES.includes(keystone)) fail(where, `runa principal desconhecida no WR "${keystone}"`);
+    const runes = split(runeTxt);
+    if (runes.length < 4 || runes.length > 5) fail(where, `esperava 4 ou 5 runas do WR, achei ${runes.length}`);
+    runes.forEach((name, i) => {
+      const kind = wrRuneCatalog.get(norm(name));
+      if (!kind) fail(where, `runa desconhecida no WR "${name}"`);
+      else if (i === 0 && !['keystone', 'both'].includes(kind)) fail(where, `"${name}" não está catalogada como runa principal`);
+      else if (i > 0 && !['minor', 'both'].includes(kind)) fail(where, `"${name}" não está catalogada como runa secundária`);
+    });
+    if (fallbackRole !== '-' && (!WR_ROLES.includes(fallbackRole) || fallbackRole === role)) fail(where, `rota de referência das runas inválida "${fallbackRole}"`);
     const sp = split(spellTxt);
     sp.forEach((s) => !WR_SPELLS.includes(s) && fail(where, `feitiço desconhecido no WR "${s}"`));
     const resolve = (n) => itemKey.get(norm(n)) ?? (fail(where, `item desconhecido no WR "${n}"`), null);
@@ -131,7 +147,7 @@ async function wr(pcItems, pcChampions) {
     [...strong, ...weak].forEach((c) => !ids.has(c) && fail(where, `matchup com campeão fora do WR "${c}"`));
     builds[champ] ??= [];
     if (builds[champ].some((b) => b.role === role)) fail(where, `rota ${role} repetida para ${champ}`);
-    builds[champ].push({ role, keystone, spells: sp, boots, items: its, strong, weak });
+    builds[champ].push({ role, runes, runesFallbackFrom: fallbackRole === '-' ? null : fallbackRole, spells: sp, boots, items: its, strong, weak });
   }
   const missing = roster.filter((c) => !builds[c.id]).map((c) => c.id);
   if (missing.length) fail('wr', `campeões sem build: ${missing.join(', ')}`);

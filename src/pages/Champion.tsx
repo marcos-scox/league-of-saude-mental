@@ -106,11 +106,26 @@ function PcRunes({ d, b }: { d: GameData; b: PcBuild }) {
 }
 
 function WrRune({ d, b }: { d: GameData; b: WrBuild }) {
-  const pc = d.runeByNameEn.get(b.keystone);
+  const aliases: Record<string, string> = { 'Aery': 'Summon Aery', 'Grasp of Undying': 'Grasp of the Undying' };
+  const resolve = (name: string) => d.runeByNameEn.get(aliases[name] ?? name);
+  const keystone = b.runes[0];
+  const keyRune = resolve(keystone);
+  const fallback = b.runesFallbackFrom ? ROLE_LABEL.wr[b.runesFallbackFrom] ?? b.runesFallbackFrom : null;
   return (
-    <div className="runes">
-      <div className="keystone"><RuneIcon icon={pc?.icon} name={b.keystone} size={52} /><strong>{pc?.name ?? b.keystone}</strong></div>
-      <p className="hint">No Wild Rift a página de runas é montada no jogo; aqui fica a runa principal recomendada.</p>
+    <div className="runes wr-runes">
+      <div className="tree">
+        <span className="tree-name">Runa principal</span>
+        <div className="keystone" title={keyRune?.short}><RuneIcon icon={keyRune?.icon} name={keyRune?.name ?? keystone} size={52} /><strong>{keyRune?.name ?? keystone}</strong></div>
+      </div>
+      <div className="tree">
+        <span className="tree-name">Outras runas</span>
+        {b.runes.slice(1).map((name, i) => {
+          const rune = resolve(name);
+          return <div key={`${name}-${i}`} className="rune" title={rune?.short}><RuneIcon icon={rune?.icon} name={rune?.name ?? name} /> {rune?.name ?? name}</div>;
+        })}
+      </div>
+      {fallback && <p className="hint rune-note">A fonte não publica um conjunto separado para {ROLE_LABEL.wr[b.role]}; referência usada: runas de {fallback}. Esta configuração é apenas uma referência de outra rota.</p>}
+      <p className="hint rune-note">Runas do Wild Rift: <a href="https://wr-meta.com/" target="_blank" rel="noreferrer noopener">WR-META</a> · patch {d.buildPatch}.</p>
     </div>
   );
 }

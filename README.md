@@ -4,7 +4,7 @@
 
 Site com **todos os campeões de League of Legends (PC) e de Wild Rift**, cada um com:
 
-- **build por rota**: itens na ordem de compra, botas, runas (página completa no PC e runa principal no WR), feitiços e ordem de habilidades;
+- **build por rota**: itens na ordem de compra, botas, todas as runas publicadas para cada rota no PC e no Wild Rift, feitiços e ordem de habilidades;
 - **matchups**: contra quem o campeão é forte e contra quem é fraco, com link para a build do adversário;
 - **mudanças recentes da Riot**: o que mudou no campeão nas últimas notas de atualização.
 
@@ -59,17 +59,17 @@ Campeão | rota | runa principal, 3 runas da árvore, 2 secundárias | feitiços
 Ahri | mid | Electrocute, Taste of Blood, Grisly Mementos, Ultimate Hunter, Manaflow Band, Transcendence | Flash, Ignite | Q>W>E | Sorcerer's Shoes | Malignance, Stormsurge, Rabadon's Deathcap, Zhonya's Hourglass, Void Staff | Katarina, Lux, Veigar | Fizz, Kassadin, Galio
 ```
 
-Formato do Wild Rift:
+Formato do Wild Rift (a última coluna indica uma rota de referência quando a fonte não publica runas específicas para aquela rota; use `-` nos demais casos):
 
 ```
-Campeão | rota | runa principal | feitiços | botas | itens | forte contra | fraco contra
+Campeão | rota | runa principal, runas adicionais | feitiços | botas | itens | forte contra | fraco contra | rota de referência
 ```
 
 - Rotas do PC: `top`, `jungle`, `mid`, `adc`, `support`. Do WR: `baron`, `jungle`, `mid`, `dragon`, `support`.
 - Campeões pelo id do Data Dragon (`MonkeyKing` = Wukong, `KSante`, `Chogath`, `Velkoz`, `Leblanc`, `Nunu`...).
-- Itens e runas em inglês, como estão no jogo. O site mostra em português.
+- Itens e runas em inglês, como aparecem na fonte; o site usa a tradução do catálogo do PC quando existe.
 - `-` em "ordem de maximizar" ou "botas" quando não se aplica (Aphelios, Cassiopeia).
-- O catálogo de itens do WR fica em `data/wr/items.txt` e o roster em `data/wr/roster.txt`. Quando sair campeão novo no WR, adicione o nome no roster e a build no `wr.txt`.
+- Os catálogos de itens e runas do WR ficam em `data/wr/items.txt` e `data/wr/runes.txt`; o roster fica em `data/wr/roster.txt`. Quando sair campeão novo no WR, adicione o nome no roster e as builds no `wr.txt`.
 - Atualize `data/patch.json` com o patch em que você revisou as builds.
 
 Depois de editar, rode `npm run data`: ele aponta qualquer nome errado.
@@ -104,6 +104,6 @@ rift-builds/
 
 - **Builds são curadoria, não estatística ao vivo.** A Riot não publica builds nem counters; sites como u.gg, op.gg e lolalytics calculam isso com partidas e proíbem raspagem nos termos de uso. As builds daqui foram montadas para o patch 26.23 (PC) e 7.3g (WR) e validadas contra os itens e runas que existem nesses patches. Para builds calculadas com partidas reais, o caminho oficial é a API da Riot (match-v5) com chave de produção, só para o PC.
 - **Leitor das notas de atualização:** foi escrito para a estrutura das páginas da Riot e testado com HTML de exemplo nesse formato (`npm test`). O ambiente onde o projeto foi montado não alcançava o site da Riot, então a primeira execução real é a do GitHub Actions. Se a Riot mudar a página e nada for reconhecido, o script avisa no log e mantém os dados anteriores. As notas 26.23 e 7.3g que vêm no projeto são uma captura inicial feita em 07/12/2026.
-- **Wild Rift:** não há API pública. Roster e itens são mantidos à mão em `data/wr/`. As imagens usam a arte do PC (mesmos campeões); a Norra, exclusiva do WR, aparece com as iniciais. Itens só do WR aparecem sem ícone.
+- **Wild Rift:** não há API pública. Roster e catálogos são mantidos em `data/wr/`; as runas por rota foram conferidas no [WR-META](https://wr-meta.com/) para o patch 7.3g. Quando a fonte não apresenta uma página para a rota, a interface identifica a rota usada apenas como referência. A Norra, exclusiva do WR, aparece com as iniciais; runas e itens sem correspondência no catálogo do PC aparecem com iniciais ou nome em inglês.
 - **Imagens** vêm direto do CDN da Riot (Data Dragon), sem copiar arquivos para o repositório.
 - Site de fã: o rodapé traz o aviso exigido pela política da Riot para projetos da comunidade.

@@ -115,6 +115,8 @@ kbd.r { border-color: var(--line); color: var(--muted); }
 .tree-name { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .keystone { display: flex; align-items: center; gap: 12px; font-size: 16px; }
 .rune { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.rune-note { flex-basis: 100%; width: 100%; }
+.rune-note a { color: var(--accent); }
 .matchups { display: grid; gap: 8px; }
 .champ-link { display: flex; align-items: center; gap: 10px; text-decoration: none; padding: 6px; border-radius: 8px; }
 .champ-link:hover { background: var(--bg2); }

@@ -1,0 +1,52 @@
+# Nome da runa | tipo (keystone ou minor)
+Absolute Focus | minor
+Aery | keystone
+Arcane Comet | keystone
+Axiom Arcanist | minor
+Battle Zeal | minor
+Bone Plating | minor
+Botanist | minor
+Brutal | minor
+Celerity | minor
+Chain Assault | minor
+Cheap Shot | minor
+Conqueror | keystone
+Coup de Grace | minor
+Courage of the Colossus | minor
+Cut Down | minor
+Dark Harvest | keystone
+Demolish | minor
+Electrocute | keystone
+Empowered Attack | minor
+Empowerment | keystone
+Eyeball Collection | minor
+First Strike | keystone
+Fleet Footwork | keystone
+Font of Life | minor
+Gathering Storm | minor
+Grasp of Undying | keystone
+Guardian | keystone
+Hextech Flashtraption | minor
+Hubris | minor
+Ice Overlord | keystone
+Last Stand | minor
+Legend: Alacrity | minor
+Legend: Bloodline | minor
+Legend: Haste | minor
+Lethal Tempo | keystone
+Manaflow Band | minor
+Nimbus Cloak | minor
+Nullifying Orb | minor
+Overgrowth | minor
+Perseverance | minor
+Phase Rush | keystone
+Relentless Hunter | minor
+Revitalize | minor
+Scorch | minor
+Second Wind | minor
+Sudden Impact | minor
+Transcendence | minor
+Triumph | minor
+Tyrant | minor
+Unshakeable | minor
+Zombie Ward | minor

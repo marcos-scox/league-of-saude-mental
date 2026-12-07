@@ -9,7 +9,7 @@ export interface PcBuild {
   runes: { keystone: number; primaryTree: number; primary: number[]; secondaryTree: number; secondary: number[] };
   spells: string[]; skills: string[]; boots: string | null; items: string[]; strong: string[]; weak: string[];
 }
-export interface WrBuild { role: string; keystone: string; spells: string[]; boots: string; items: string[]; strong: string[]; weak: string[] }
+export interface WrBuild { role: string; runes: string[]; runesFallbackFrom: string | null; spells: string[]; boots: string; items: string[]; strong: string[]; weak: string[] }
 export type Build = PcBuild | WrBuild;
 export interface Item { name: string; nameEn: string; gold: number; text: string; tags: string[] }
 export interface WrItem { cat: string; pcId: string | null; name: string }
