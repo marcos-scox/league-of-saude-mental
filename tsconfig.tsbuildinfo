@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/main.tsx","./src/components/ui.tsx","./src/lib/data.ts","./src/lib/router.ts","./src/pages/Champion.tsx","./src/pages/Champions.tsx","./src/pages/Home.tsx","./src/pages/Patches.tsx"],"version":"5.6.3"}

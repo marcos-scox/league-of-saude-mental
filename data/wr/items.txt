@@ -1,0 +1,113 @@
+# Itens do Wild Rift no patch 7.3g (nome | categoria). Categorias: boots, physical, magic, defense, support, other.
+Boots of Mana | boots
+Mercury's Treads | boots
+Plated Steelcaps | boots
+Berserker's Greaves | boots
+Gunmetal Greaves | boots
+Ionian Boots of Lucidity | boots
+Boots of Dynamism | boots
+Gluttonous Greaves | boots
+Infinity Edge | physical
+Bloodthirster | physical
+Mortal Reminder | physical
+The Collector | physical
+Lord Dominik's Regard | physical
+Yun Tal Wildarrows | physical
+Magnetic Blaster | physical
+Navori Quickblades | physical
+Phantom Dancer | physical
+Runaan's Hurricane | physical
+Rapid Firecannon | physical
+Statikk Shiv | physical
+Galeforce | physical
+Immortal Shieldbow | physical
+Kraken Slayer | physical
+Guinsoo's Rageblade | physical
+Blade of the Ruined King | physical
+Wit's End | physical
+Terminus | physical
+Hexoptics C44 | physical
+Fiendhunter Bolts | physical
+Essence Reaver | physical
+Manamune | physical
+Trinity Force | physical
+Divine Sunderer | physical
+Black Cleaver | physical
+Death's Dance | physical
+Sterak's Gage | physical
+Spear of Shojin | physical
+Sundered Sky | physical
+Eclipse | physical
+Goredrinker | physical
+Stridebreaker | physical
+Titanic Hydra | physical
+Experimental Hexplate | physical
+Hullbreaker | physical
+Maw of Malmortius | physical
+Guardian Angel | physical
+Mercurial Scimitar | physical
+Chempunk Chainsword | physical
+Serylda's Grudge | physical
+Serpent's Fang | physical
+Edge of Night | physical
+Youmuu's Ghostblade | physical
+Duskblade of Draktharr | physical
+Stormrazor | physical
+Rabadon's Deathcap | magic
+Infinity Orb | magic
+Oceanid's Trident | magic
+Void Staff | magic
+Cryptbloom | magic
+Zhonya's Hourglass | magic
+Banshee's Veil | magic
+Luden's Echo | magic
+Blackfire Torch | magic
+Malignance | magic
+Stormsurge | magic
+Liandry's Torment | magic
+Rylai's Crystal Scepter | magic
+Riftmaker | magic
+Lich Bane | magic
+Dusk and Dawn | magic
+Archangel's Staff | magic
+Rod of Ages | magic
+Cosmic Drive | magic
+Horizon Focus | magic
+Bloodletter's Curse | magic
+Hextech Rocketbelt | magic
+Nashor's Tooth | magic
+Morellonomicon | magic
+Thornmail | defense
+Warmog's Armor | defense
+Frozen Heart | defense
+Unending Despair | defense
+Amaranth's Twinguard | defense
+Force of Nature | defense
+Heartsteel | defense
+Kaenic Rookern | defense
+Randuin's Omen | defense
+Iceborn Gauntlet | defense
+Sunfire Aegis | defense
+Hollow Radiance | defense
+Gargoyle Stoneplate | defense
+Dead Man's Plate | defense
+Abyssal Mask | defense
+Overlord's Bloodmail | defense
+Winter's Approach | defense
+Dawnshroud | defense
+Mantle of the Twelfth Hour | defense
+Ardent Censer | support
+Harmonic Echo | support
+Whispering Circlet | support
+Echoes of Helia | support
+Zeke's Convergence | support
+Knight's Vow | support
+Mikael's Blessing | support
+Radiant Virtue | support
+Staff of Flowing Water | support
+Redemption | support
+Imperial Mandate | support
+Locket of the Iron Solari | support
+Shurelya's Battlesong | support
+Soul Transfer | other
+Yordle Trap | other

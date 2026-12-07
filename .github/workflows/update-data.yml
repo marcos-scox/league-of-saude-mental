@@ -1,0 +1,55 @@
+name: Atualizar dados da Riot
+
+# Roda a cada 6 horas: baixa o Data Dragon mais recente, captura as notas de atualização
+# do LoL PC e do Wild Rift e valida as builds. Se algo mudou, faz commit em public/data.
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+
+      - name: Data Dragon (campeões, itens, runas, feitiços)
+        run: node scripts/ddragon.mjs
+
+      - name: Notas de atualização (PC e Wild Rift)
+        run: node scripts/patch-notes.mjs
+
+      - name: Validar e compilar builds
+        id: validate
+        continue-on-error: true
+        run: node scripts/build-data.mjs
+
+      - name: Commit
+        run: |
+          if [ -n "$(git status --porcelain public/data)" ]; then
+            git config user.name "rift-builds-bot"
+            git config user.email "rift-builds-bot@users.noreply.github.com"
+            git add public/data
+            git commit -m "dados: atualização automática $(date -u +'%Y-%m-%d %H:%M') UTC"
+            git push
+          else
+            echo "Nada mudou."
+          fi
+
+      - name: Avisar se alguma build ficou desatualizada
+        if: steps.validate.outcome == 'failure'
+        run: |
+          echo "::error::Alguma build usa item, runa ou campeão que não existe mais no patch atual. Veja o passo 'Validar e compilar builds' e ajuste data/builds/*.txt."
+          exit 1

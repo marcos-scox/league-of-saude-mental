@@ -1,0 +1,145 @@
+import { useState } from 'react';
+import { href } from '../lib/router';
+import {
+  ROLE_LABEL, TAG_LABEL, GAME_LABEL, champImg, splashImg, getJson, fmtDate, useAsync,
+  type GameData, type PcBuild, type WrBuild, type PatchDoc,
+} from '../lib/data';
+import { ChampLink, Footer, Header, Img, ItemChip, RuneIcon, Section, SpellChip } from '../components/ui';
+
+export default function Champion({ d, id }: { d: GameData; id: string }) {
+  const c = d.byId.get(id);
+  const builds = d.builds[id] ?? [];
+  const [roleSel, setRole] = useState<string>();
+  if (!c) {
+    return (<><Header game={d.game} /><main className="wrap"><p className="empty">Campeão não encontrado no {GAME_LABEL[d.game]}. <a href={href(d.game)}>Voltar à lista</a></p></main></>);
+  }
+  const b = builds.find((x) => x.role === roleSel) ?? builds[0];
+  const roles = ROLE_LABEL[d.game];
+
+  return (
+    <>
+      <Header game={d.game} active="campeoes" />
+      <div className={`hero ${d.game}`} style={c.wrOnly ? undefined : { backgroundImage: `url(${splashImg(id)})` }}>
+        <div className="hero-in">
+          <a className="back" href={href(d.game)}>← Todos os campeões</a>
+          <div className="hero-id">
+            <Img src={champImg(d, id)} alt={c.name} size={84} />
+            <div>
+              <h1>{c.name}</h1>
+              <p className="title">{c.title}</p>
+              <p className="tags">{[...c.tags.map((t) => TAG_LABEL[t] ?? t), ...(c.wrOnly ? ['Exclusivo do Wild Rift'] : [])].join(' · ')}</p>
+            </div>
+          </div>
+          {builds.length > 0 && (
+            <div className="role-tabs" role="tablist" aria-label="Rota">
+              {builds.map((x) => (
+                <button key={x.role} role="tab" aria-selected={x === b} className={x === b ? 'on' : ''} onClick={() => setRole(x.role)}>{roles[x.role]}</button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <main className={`wrap champ ${d.game}`}>
+        {!b ? <p className="empty">Ainda não há build cadastrada para {c.name}.</p> : (
+          <>
+            <div className="cols">
+              <Section title={`Build — ${roles[b.role]}`} aside={<span className="pill">Patch {d.buildPatch}</span>}>
+                <h3>Itens, na ordem de compra</h3>
+                <div className="items">
+                  {b.items.map((it, i) => <ItemChip key={it} d={d} id={it} step={String(i + 1)} />)}
+                  {b.boots && <ItemChip d={d} id={b.boots} step="Botas" />}
+                </div>
+                <p className="hint">Botas: compre o par básico cedo e complete depois do 1º item.</p>
+                <div className="row2">
+                  <div>
+                    <h3>Feitiços</h3>
+                    <div className="spells">{b.spells.map((s) => <SpellChip key={s} d={d} name={s} />)}</div>
+                  </div>
+                  {'skills' in b && b.skills.length > 0 && (
+                    <div>
+                      <h3>Maximizar habilidades</h3>
+                      <div className="skills">{b.skills.map((s, i) => <span key={s}>{i > 0 && <i>›</i>}<kbd>{s}</kbd></span>)}<span><i>·</i><kbd className="r">R</kbd> no 6, 11 e 16</span></div>
+                    </div>
+                  )}
+                  {'skills' in b && b.skills.length === 0 && <div><h3>Maximizar habilidades</h3><p className="muted">Este campeão não evolui Q/W/E da forma tradicional.</p></div>}
+                </div>
+                <h3>Runas</h3>
+                {d.game === 'pc' ? <PcRunes d={d} b={b as PcBuild} /> : <WrRune d={d} b={b as WrBuild} />}
+              </Section>
+
+              <Section title="Matchups">
+                <h3 className="good">Forte contra</h3>
+                <div className="matchups">{b.strong.map((m) => <ChampLink key={m} d={d} id={m} size={48} />)}</div>
+                <h3 className="bad">Fraco contra</h3>
+                <div className="matchups">{b.weak.map((m) => <ChampLink key={m} d={d} id={m} size={48} />)}</div>
+                <p className="hint">Confrontos na rota {roles[b.role].toLowerCase()}. Clique para ver a build do adversário.</p>
+              </Section>
+            </div>
+            {c.blurb && <p className="lore">{c.blurb}</p>}
+          </>
+        )}
+        <ChampionPatches d={d} id={id} />
+      </main>
+      <Footer d={d} />
+    </>
+  );
+}
+
+function PcRunes({ d, b }: { d: GameData; b: PcBuild }) {
+  const k = d.runes.get(b.runes.keystone);
+  const prim = b.runes.primary.map((r) => d.runes.get(r));
+  const sec = b.runes.secondary.map((r) => d.runes.get(r));
+  return (
+    <div className="runes">
+      <div className="tree">
+        <span className="tree-name"><RuneIcon icon={k?.treeIcon} name={k?.treeName ?? ''} size={22} /> {k?.treeName}</span>
+        <div className="keystone" title={k?.short}><RuneIcon icon={k?.icon} name={k?.name ?? ''} size={52} /><strong>{k?.name}</strong></div>
+        {prim.map((r) => r && <div key={r.id} className="rune" title={r.short}><RuneIcon icon={r.icon} name={r.name} /> {r.name}</div>)}
+      </div>
+      <div className="tree">
+        <span className="tree-name"><RuneIcon icon={sec[0]?.treeIcon} name={sec[0]?.treeName ?? ''} size={22} /> {sec[0]?.treeName}</span>
+        {sec.map((r) => r && <div key={r.id} className="rune" title={r.short}><RuneIcon icon={r.icon} name={r.name} /> {r.name}</div>)}
+      </div>
+    </div>
+  );
+}
+
+function WrRune({ d, b }: { d: GameData; b: WrBuild }) {
+  const pc = d.runeByNameEn.get(b.keystone);
+  return (
+    <div className="runes">
+      <div className="keystone"><RuneIcon icon={pc?.icon} name={b.keystone} size={52} /><strong>{pc?.name ?? b.keystone}</strong></div>
+      <p className="hint">No Wild Rift a página de runas é montada no jogo; aqui fica a runa principal recomendada.</p>
+    </div>
+  );
+}
+
+/** Mudanças que a Riot fez neste campeão nas últimas notas de atualização capturadas. */
+function ChampionPatches({ d, id }: { d: GameData; id: string }) {
+  const rows = d.patches.filter((p) => p.champions.includes(id) || p.others?.includes(id)).slice(0, 6);
+  const { data } = useAsync(() => Promise.all(rows.map((r) => getJson<PatchDoc>(`patches/${d.game}/${r.file}`))), [d.game, id]);
+  return (
+    <Section title="Mudanças recentes da Riot" aside={<a className="pill link" href={href(d.game, 'patches')}>Todas as notas →</a>}>
+      {rows.length === 0 && (
+        <p className="muted">
+          {d.patches.length === 1 ? `Nenhuma mudança neste campeão na última nota capturada (${d.patches[0].patch}).` : `Nenhuma mudança neste campeão nas ${d.patches.length} últimas notas capturadas.`}
+        </p>
+      )}
+      {data?.map((doc) => (
+        <article key={doc.patch} className="change">
+          <h3><a href={href(d.game, 'patches', doc.patch)}>Patch {doc.patch}</a> <span className="muted">{fmtDate(doc.date)}</span></h3>
+          {doc.sections.flatMap((s) => s.entries.filter((e) => e.championId === id).map((e, i) => (
+            <div key={`${s.title}-${i}`} className="entry">
+              {s.kind !== 'champions' && <span className="pill">{s.title}</span>}
+              {e.summary && <p>{e.summary}</p>}
+              {e.changes.map((ch, j) => (
+                <div key={j}>{ch.title && <h4>{ch.title}</h4>}<ul>{ch.lines.map((l, k) => <li key={k}>{l}</li>)}</ul></div>
+              ))}
+            </div>
+          )))}
+        </article>
+      ))}
+    </Section>
+  );
+}
