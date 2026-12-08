@@ -4,6 +4,7 @@
 // (assim uma build velha não chega ao site sem alguém perceber).
 import { readFile, readdir, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
+import { hasDuplicates, isPcBuildStyle } from './lib/build-utils.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const P = (...p) => path.join(ROOT, ...p);
@@ -51,8 +52,13 @@ async function pc() {
   const builds = {};
   for (const { line, where } of await readLines('data/builds', 'pc')) {
     const f = split(line, '|');
-    if (f.length !== 9) { fail(where, `esperava 9 campos, achei ${f.length}`); continue; }
-    const [champ, role, runeTxt, spellTxt, skills, bootsTxt, itemTxt, strongTxt, weakTxt] = f;
+    if (f.length < 9 || f.length > 11) { fail(where, `esperava de 9 a 11 campos, achei ${f.length}`); continue; }
+    const [champ, role, runeTxt, spellTxt, skills, bootsTxt, itemTxt, strongTxt, weakTxt, styleTxt = 'default', sourceTxt] = f;
+    const style = isPcBuildStyle(styleTxt) ? styleTxt : 'default';
+    const source = sourceTxt || null;
+    if (!isPcBuildStyle(styleTxt)) fail(where, `estilo inválido "${styleTxt}" (use tank, ap, ad ou assassin)`);
+    if (style !== 'default' && !source) fail(where, `a variante ${style} precisa de uma URL de fonte no 11º campo`);
+    if (source && !/^https:\/\/\S+$/.test(source)) fail(where, `URL de fonte inválida "${source}"`);
     if (!champIds.has(champ)) fail(where, `campeão desconhecido "${champ}"`);
     if (!PC_ROLES.includes(role)) fail(where, `rota inválida "${role}"`);
 
@@ -60,6 +66,7 @@ async function pc() {
     if (rs.length !== 6) fail(where, 'são 6 runas: principal + 3 da árvore + 2 secundárias');
     if (rs.every(Boolean) && rs.length === 6) {
       const [k, p1, p2, p3, s1, s2] = rs;
+      if (hasDuplicates(rs.map((r) => r.id))) fail(where, 'runa repetida na configuração');
       if (k.row !== 0) fail(where, `${k.nameEn} não é runa principal`);
       [p1, p2, p3].forEach((r, i) => (r.tree !== k.tree || r.row !== i + 1) && fail(where, `${r.nameEn} fora da linha ${i + 1} da árvore principal`));
       if (s1.tree !== s2.tree || s1.tree === k.tree || s1.row === s2.row || !s1.row || !s2.row) fail(where, `secundárias inválidas (${s1.nameEn}, ${s2.nameEn})`);
@@ -78,8 +85,10 @@ async function pc() {
 
     const k = rs[0];
     builds[champ] ??= [];
-    if (builds[champ].some((b) => b.role === role)) fail(where, `rota ${role} repetida para ${champ}`);
+    if (builds[champ].some((b) => b.role === role && (b.style ?? 'default') === style)) fail(where, `rota ${role} com estilo ${style} repetida para ${champ}`);
     builds[champ].push({
+      ...(style !== 'default' ? { style } : {}),
+      ...(source ? { source } : {}),
       role,
       runes: { keystone: k?.id, primaryTree: k?.tree, primary: rs.slice(1, 4).map((r) => r?.id), secondaryTree: rs[4]?.tree, secondary: rs.slice(4).map((r) => r?.id) },
       spells: sp, skills: skills === '-' ? [] : skills.split('>'), boots, items: its, strong, weak,

@@ -2,9 +2,12 @@
 import { useEffect, useState } from 'react';
 
 export type Game = 'pc' | 'wr';
+export type BuildStyle = 'default' | 'tank' | 'ap' | 'ad' | 'assassin';
 
 export interface Champion { id: string; name: string; title: string; tags: string[]; nameEn?: string; blurb?: string; wrOnly?: boolean }
 export interface PcBuild {
+  style?: BuildStyle;
+  source?: string;
   role: string;
   runes: { keystone: number; primaryTree: number; primary: number[]; secondaryTree: number; secondary: number[] };
   spells: string[]; skills: string[]; boots: string | null; items: string[]; strong: string[]; weak: string[];
@@ -41,6 +44,7 @@ export const ROLE_LABEL: Record<Game, Record<string, string>> = {
 };
 export const GAME_LABEL: Record<Game, string> = { pc: 'LoL PC', wr: 'Wild Rift' };
 export const TAG_LABEL: Record<string, string> = { Fighter: 'Lutador', Tank: 'Tanque', Mage: 'Mago', Assassin: 'Assassino', Marksman: 'Atirador', Support: 'Suporte' };
+export const BUILD_STYLE_LABEL: Record<BuildStyle, string> = { default: 'Padrão', tank: 'Tanque', ap: 'AP', ad: 'AD', assassin: 'Assassino' };
 // Feitiços do Wild Rift usam os ícones equivalentes do PC.
 export const SPELL_KEY: Record<string, string> = { Flash: 'SummonerFlash', Ignite: 'SummonerDot', Smite: 'SummonerSmite', Heal: 'SummonerHeal', Barrier: 'SummonerBarrier', Exhaust: 'SummonerExhaust', Ghost: 'SummonerHaste', Cleanse: 'SummonerBoost', Teleport: 'SummonerTeleport' };
 

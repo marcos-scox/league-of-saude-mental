@@ -1,5 +1,6 @@
 # Builds do LoL PC — patch 26.23 (A–K)
-# Formato: Campeão | rota | runa principal, 3 runas da árvore, 2 secundárias | feitiços | ordem de maximizar | botas | itens na ordem | forte contra | fraco contra
+# Formato: Campeão | rota | runa principal, 3 runas da árvore, 2 secundárias | feitiços | ordem de maximizar | botas | itens na ordem | forte contra | fraco contra | estilo opcional | fonte HTTPS opcional
+# Estilos: tank, ap, ad, assassin. Sem os dois últimos campos, a build é exibida como Padrão.
 # Rotas: top, jungle, mid, adc, support. Nomes de itens/runas em inglês (o script converte para pt-BR e valida contra o Data Dragon).
 Aatrox | top | Conqueror, Triumph, Legend: Haste, Last Stand, Bone Plating, Revitalize | Flash, Teleport | Q>E>W | Plated Steelcaps | Eclipse, Sundered Sky, Sterak's Gage, Death's Dance, Guardian Angel | Riven, Renekton, Yorick | Fiora, Irelia, Gwen
 Ahri | mid | Electrocute, Taste of Blood, Grisly Mementos, Ultimate Hunter, Manaflow Band, Transcendence | Flash, Ignite | Q>W>E | Sorcerer's Shoes | Malignance, Stormsurge, Rabadon's Deathcap, Zhonya's Hourglass, Void Staff | Katarina, Lux, Veigar | Fizz, Kassadin, Galio

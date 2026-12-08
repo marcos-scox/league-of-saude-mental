@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { href } from '../lib/router';
 import {
-  ROLE_LABEL, TAG_LABEL, GAME_LABEL, champImg, splashImg, getJson, fmtDate, useAsync,
-  type GameData, type PcBuild, type WrBuild, type PatchDoc,
+  ROLE_LABEL, TAG_LABEL, GAME_LABEL, BUILD_STYLE_LABEL, champImg, splashImg, getJson, fmtDate, useAsync,
+  type BuildStyle, type Build, type GameData, type PcBuild, type WrBuild, type PatchDoc,
 } from '../lib/data';
 import { ChampLink, Footer, Header, Img, ItemChip, RuneIcon, Section, SpellChip } from '../components/ui';
 
@@ -10,11 +10,18 @@ export default function Champion({ d, id }: { d: GameData; id: string }) {
   const c = d.byId.get(id);
   const builds = d.builds[id] ?? [];
   const [roleSel, setRole] = useState<string>();
+  const [styleSel, setStyle] = useState<BuildStyle>();
   if (!c) {
     return (<><Header game={d.game} /><main className="wrap"><p className="empty">Campeão não encontrado no {GAME_LABEL[d.game]}. <a href={href(d.game)}>Voltar à lista</a></p></main></>);
   }
-  const b = builds.find((x) => x.role === roleSel) ?? builds[0];
   const roles = ROLE_LABEL[d.game];
+  const roleList = [...new Set(builds.map((x) => x.role))];
+  const activeRole = roleSel && roleList.includes(roleSel) ? roleSel : roleList[0];
+  const roleBuilds = builds.filter((x) => x.role === activeRole);
+  const styleOf = (x: Build): BuildStyle => 'style' in x ? x.style ?? 'default' : 'default';
+  const styleOptions = [...new Set(roleBuilds.map(styleOf))];
+  const b = roleBuilds.find((x) => styleOf(x) === styleSel) ?? roleBuilds[0];
+  const activeStyle = b ? styleOf(b) : 'default';
 
   return (
     <>
@@ -32,8 +39,16 @@ export default function Champion({ d, id }: { d: GameData; id: string }) {
           </div>
           {builds.length > 0 && (
             <div className="role-tabs" role="tablist" aria-label="Rota">
-              {builds.map((x) => (
-                <button key={x.role} role="tab" aria-selected={x === b} className={x === b ? 'on' : ''} onClick={() => setRole(x.role)}>{roles[x.role]}</button>
+              {roleList.map((role) => (
+                <button key={role} role="tab" aria-selected={role === activeRole} className={role === activeRole ? 'on' : ''} onClick={() => { setRole(role); setStyle(undefined); }}>{roles[role]}</button>
+              ))}
+            </div>
+          )}
+          {styleOptions.length > 1 && (
+            <div className="role-tabs style-tabs" role="tablist" aria-label="Estilo da build">
+              <span className="selector-label">Estilo</span>
+              {styleOptions.map((style) => (
+                <button key={style} role="tab" aria-selected={style === activeStyle} className={style === activeStyle ? 'on' : ''} onClick={() => setStyle(style)}>{BUILD_STYLE_LABEL[style]}</button>
               ))}
             </div>
           )}
@@ -44,7 +59,10 @@ export default function Champion({ d, id }: { d: GameData; id: string }) {
         {!b ? <p className="empty">Ainda não há build cadastrada para {c.name}.</p> : (
           <>
             <div className="cols">
-              <Section title={`Build — ${roles[b.role]}`} aside={<span className="pill">Patch {d.buildPatch}</span>}>
+              <Section title={`Build — ${roles[b.role]} · ${BUILD_STYLE_LABEL[activeStyle]}`} aside={<>
+                <span className="pill">Patch {d.buildPatch}</span>
+                {'source' in b && b.source && <a className="pill link" href={b.source} target="_blank" rel="noreferrer noopener">Fonte da build ↗</a>}
+              </>}>
                 <h3>Itens, na ordem de compra</h3>
                 <div className="items">
                   {b.items.map((it, i) => <ItemChip key={it} d={d} id={it} step={String(i + 1)} />)}
