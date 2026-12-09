@@ -111,6 +111,12 @@ img { display: block; object-fit: cover; flex: none; }
 .spell { display: flex; align-items: center; gap: 8px; font-size: 14px; }
 .skills { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 14px; color: var(--muted); }
 .skills span { display: inline-flex; align-items: center; gap: 6px; }
+.skill-levels { margin-top: 16px; }
+.skill-level-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; max-width: 390px; }
+.skill-level { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 4px 5px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg2); }
+.skill-level small { color: var(--muted); font-size: 11px; }
+.skill-level kbd { width: 30px; height: 30px; font-size: 14px; }
+.skill-level.ultimate kbd { border-color: var(--gold); color: var(--gold); }
 kbd { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 6px; background: var(--bg2); border: 1px solid var(--accent); color: var(--gold2); font: 700 16px Inter, sans-serif; }
 kbd.r { border-color: var(--line); color: var(--muted); }
 .runes { display: flex; flex-wrap: wrap; gap: 14px 40px; }

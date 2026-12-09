@@ -10,12 +10,12 @@ export interface PcBuild {
   source?: string;
   role: string;
   runes: { keystone: number; primaryTree: number; primary: number[]; secondaryTree: number; secondary: number[] };
-  spells: string[]; skills: string[]; boots: string | null; items: string[]; strong: string[]; weak: string[];
+  spells: string[]; skills: string[]; levelSkills?: string[]; boots: string | null; items: string[]; strong: string[]; weak: string[];
 }
-export interface WrBuild { role: string; runes: string[]; runesFallbackFrom: string | null; spells: string[]; boots: string; items: string[]; strong: string[]; weak: string[] }
+export interface WrBuild { role: string; runes: string[]; runesFallbackFrom: string | null; spells: string[]; boots: string; items: string[]; strong: string[]; weak: string[]; skills?: string[]; levelSkills?: string[]; skillSource?: 'pc' }
 export type Build = PcBuild | WrBuild;
 export interface Item { name: string; nameEn: string; gold: number; text: string; tags: string[] }
-export interface WrItem { cat: string; pcId: string | null; name: string }
+export interface WrItem { cat: string; pcId: string | null; name: string; iconId?: string; iconVersion?: string }
 export interface Rune { id: number; name: string; nameEn: string; icon: string; tree: number; treeName: string; treeIcon: string; row: number; short: string }
 export interface Spell { name: string; nameEn: string; text: string }
 export interface PatchRow { patch: string; title: string; url: string; date: string | null; file: string; champions: string[]; others?: string[] }
@@ -85,7 +85,7 @@ export async function loadGame(game: Game): Promise<GameData> {
 export const champImg = (d: GameData, id: string) => `${CDN}/cdn/${d.version}/img/champion/${id}.png`;
 export const loadingImg = (id: string) => `${CDN}/cdn/img/champion/loading/${id}_0.jpg`;
 export const splashImg = (id: string) => `${CDN}/cdn/img/champion/splash/${id}_0.jpg`;
-export const itemImg = (d: GameData, id: string) => `${CDN}/cdn/${d.version}/img/item/${id}.png`;
+export const itemImg = (d: GameData, id: string, version = d.version) => `${CDN}/cdn/${version}/img/item/${id}.png`;
 export const runeImg = (icon: string) => `${CDN}/cdn/img/${icon}`;
 export const spellImg = (d: GameData, key: string) => `${CDN}/cdn/${d.version}/img/spell/${key}.png`;
 

@@ -2,15 +2,17 @@
 
 **Site publicado:** [Acessar League of Saúde Mental](https://marcos-scox.github.io/league-of-saude-mental/)
 
+**Desenvolvido por:** [Marcos Vinicius Souza Pereira](https://github.com/marcos-scox) · [Repositório no GitHub](https://github.com/marcos-scox/league-of-saude-mental)
+
 Site com **todos os campeões de League of Legends (PC) e de Wild Rift**, cada um com:
 
-- **build por rota**: itens na ordem de compra, botas, todas as runas publicadas para cada rota no PC e no Wild Rift, feitiços e ordem de habilidades;
+- **build por rota**: itens na ordem de compra, botas, runas, feitiços, prioridade de maximização e evolução de habilidades por nível;
 - **matchups**: contra quem o campeão é forte e contra quem é fraco, com link para a build do adversário;
 - **mudanças recentes da Riot**: o que mudou no campeão nas últimas notas de atualização.
 
 Também tem uma página com as **notas de atualização capturadas da Riot** (LoL PC e Wild Rift), atualizada sozinha pelo GitHub Actions.
 
-Os dados incluídos: **173 campeões no PC (patch 26.23, Data Dragon 16.23.1)** e **144 no Wild Rift (patch 7.3g)**, com 219 builds no PC e 178 no WR.
+Os dados incluídos: **173 campeões no PC (patch 26.23, Data Dragon 16.23.1)** e **144 no Wild Rift (patch 7.3g)**, com 220 builds no PC e 178 no WR.
 
 ## Como rodar
 
@@ -18,7 +20,7 @@ Os dados incluídos: **173 campeões no PC (patch 26.23, Data Dragon 16.23.1)** 
 npm install
 npm run dev        # http://localhost:5173
 npm run build      # gera dist/ (valida as builds antes)
-npm test           # testa o leitor das notas de atualização
+npm test           # testa leitor de notas e regras de dados
 ```
 
 Precisa de Node 20 ou mais novo.
@@ -103,7 +105,9 @@ rift-builds/
 ## Limites que vale saber
 
 - **Builds são curadoria, não estatística ao vivo.** A Riot não publica builds nem counters; sites como u.gg, op.gg e lolalytics calculam isso com partidas e proíbem raspagem nos termos de uso. As builds daqui foram montadas para o patch 26.23 (PC) e 7.3g (WR) e validadas contra os itens e runas que existem nesses patches. Para builds calculadas com partidas reais, o caminho oficial é a API da Riot (match-v5) com chave de produção, só para o PC.
+- **Evolução de habilidades:** no PC, a sequência por nível é gerada da prioridade de maximização da build. No Wild Rift, a prioridade da rota equivalente no PC é usada como referência e a interface informa essa adaptação. Kits especiais e campeões sem prioridade compatível ficam sem sequência inferida.
+- **Counters e combos:** esta atualização mantém as três recomendações de matchup já cadastradas por build. Combos específicos por campeão e a expansão para cinco counters ainda não foram incluídos.
 - **Leitor das notas de atualização:** foi escrito para a estrutura das páginas da Riot e testado com HTML de exemplo nesse formato (`npm test`). O ambiente onde o projeto foi montado não alcançava o site da Riot, então a primeira execução real é a do GitHub Actions. Se a Riot mudar a página e nada for reconhecido, o script avisa no log e mantém os dados anteriores. As notas 26.23 e 7.3g que vêm no projeto são uma captura inicial feita em 07/12/2026.
-- **Wild Rift:** não há API pública. Roster e catálogos são mantidos em `data/wr/`; as runas por rota foram conferidas no [WR-META](https://wr-meta.com/) para o patch 7.3g. Quando a fonte não apresenta uma página para a rota, a interface identifica a rota usada apenas como referência. A Norra, exclusiva do WR, aparece com as iniciais; runas e itens sem correspondência no catálogo do PC aparecem com iniciais ou nome em inglês.
+- **Wild Rift:** não há API pública. Roster e catálogos são mantidos em `data/wr/`; as runas por rota foram conferidas no [WR-META](https://wr-meta.com/) para o patch 7.3g. Quando a fonte não apresenta uma página para a rota, a interface identifica a rota usada apenas como referência. A Norra, exclusiva do WR, aparece com as iniciais. Para seis itens e quatro runas removidos do catálogo PC, o site usa os assets oficiais históricos do Data Dragon; conteúdos exclusivos sem ícone Riot equivalente continuam identificados por iniciais.
 - **Imagens** vêm direto do CDN da Riot (Data Dragon), sem copiar arquivos para o repositório.
 - Site de fã: o rodapé traz o aviso exigido pela política da Riot para projetos da comunidade.

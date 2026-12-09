@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { href } from '../lib/router';
-import { ROLE_LABEL, GAME_LABEL, TAG_LABEL, loadingImg, type GameData } from '../lib/data';
-import { Footer, Header, Img } from '../components/ui';
+import { ROLE_LABEL, GAME_LABEL, TAG_LABEL, type GameData } from '../lib/data';
+import { ChampionCardArt, Footer, Header } from '../components/ui';
 
 const ROLE_KEY = 'rift-builds:role';
 
@@ -54,9 +54,7 @@ export default function Champions({ d }: { d: GameData }) {
               return (
                 <li key={c.id}>
                   <a className="card" href={href(d.game, 'campeao', c.id)}>
-                    {c.wrOnly
-                      ? <Img src={loadingImg(c.id)} alt={c.name} size={160} className="card-art" />
-                      : <img className="card-art" src={loadingImg(c.id)} alt="" loading="lazy" />}
+                    <ChampionCardArt d={d} id={c.id} name={c.name} />
                     {changed.has(c.id) && <span className="badge">Mudou no {latest!.patch}</span>}
                     <div className="card-body">
                       <strong>{c.name}</strong>

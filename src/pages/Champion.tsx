@@ -74,13 +74,24 @@ export default function Champion({ d, id }: { d: GameData; id: string }) {
                     <h3>Feitiços</h3>
                     <div className="spells">{b.spells.map((s) => <SpellChip key={s} d={d} name={s} />)}</div>
                   </div>
-                  {'skills' in b && b.skills.length > 0 && (
+                  {'skills' in b && Array.isArray(b.skills) && b.skills.length > 0 && (
                     <div>
                       <h3>Maximizar habilidades</h3>
-                      <div className="skills">{b.skills.map((s, i) => <span key={s}>{i > 0 && <i>›</i>}<kbd>{s}</kbd></span>)}<span><i>·</i><kbd className="r">R</kbd> no 6, 11 e 16</span></div>
+                      <div className="skills">{b.skills.map((s, i) => <span key={s}>{i > 0 && <i>›</i>}<kbd>{s}</kbd></span>)}{d.game === 'pc' && b.levelSkills && <span><i>·</i><kbd className="r">R</kbd> no 6, 11 e 16</span>}</div>
+                      {'skillSource' in b && b.skillSource === 'pc' && <p className="hint">Prioridade de maximização adaptada da build PC; no Wild Rift, habilidades e balanceamento podem diferir.</p>}
                     </div>
                   )}
-                  {'skills' in b && b.skills.length === 0 && <div><h3>Maximizar habilidades</h3><p className="muted">Este campeão não evolui Q/W/E da forma tradicional.</p></div>}
+                  {'skills' in b && Array.isArray(b.skills) && b.skills.length === 0 && <div><h3>Maximizar habilidades</h3><p className="muted">Este campeão usa uma regra de evolução diferente; consulte os atributos durante a partida.</p></div>}
+                  {b.levelSkills && b.levelSkills.length > 0 ? (
+                    <div className="skill-levels">
+                      <h3>Evolução por nível</h3>
+                      <div className="skill-level-grid" aria-label="Evolução de habilidades por nível">
+                        {b.levelSkills.map((skill, i) => <span className={`skill-level${skill === 'R' ? ' ultimate' : ''}`} key={`${i}-${skill}`}><small>{i + 1}</small><kbd>{skill}</kbd></span>)}
+                      </div>
+                      {d.game === 'wr' && <p className="hint">Sugestão derivada da prioridade PC, ajustada aos níveis de ultimate do Wild Rift (5, 9 e 13); valide conforme a situação da partida.</p>}
+                    </div>
+                  ) : ('skills' in b && Array.isArray(b.skills) && b.skills.length > 0 ? <p className="hint">Evolução por nível não exibida: o kit tem regras especiais e a sequência não foi inferida automaticamente.</p> : null)}
+                  {d.game === 'wr' && !b.levelSkills && (!('skills' in b) || !Array.isArray(b.skills) || b.skills.length === 0) && <div><h3>Evolução por nível</h3><p className="muted">Ainda não há prioridade de habilidades independente validada para este campeão no Wild Rift.</p></div>}
                 </div>
                 <h3>Runas</h3>
                 {d.game === 'pc' ? <PcRunes d={d} b={b as PcBuild} /> : <WrRune d={d} b={b as WrBuild} />}
@@ -125,6 +136,12 @@ function PcRunes({ d, b }: { d: GameData; b: PcBuild }) {
 
 function WrRune({ d, b }: { d: GameData; b: WrBuild }) {
   const aliases: Record<string, string> = { 'Aery': 'Summon Aery', 'Grasp of Undying': 'Grasp of the Undying' };
+  const legacyIcons: Record<string, string> = {
+    'Eyeball Collection': 'perk-images/Styles/Domination/EyeballCollection/EyeballCollection.png',
+    'Nullifying Orb': 'perk-images/Styles/Sorcery/NullifyingOrb/Pokeshield.png',
+    'Phase Rush': 'perk-images/Styles/Sorcery/PhaseRush/PhaseRush.png',
+    'Zombie Ward': 'perk-images/Styles/Domination/ZombieWard/ZombieWard.png',
+  };
   const resolve = (name: string) => d.runeByNameEn.get(aliases[name] ?? name);
   const keystone = b.runes[0];
   const keyRune = resolve(keystone);
@@ -133,13 +150,13 @@ function WrRune({ d, b }: { d: GameData; b: WrBuild }) {
     <div className="runes wr-runes">
       <div className="tree">
         <span className="tree-name">Runa principal</span>
-        <div className="keystone" title={keyRune?.short}><RuneIcon icon={keyRune?.icon} name={keyRune?.name ?? keystone} size={52} /><strong>{keyRune?.name ?? keystone}</strong></div>
+        <div className="keystone" title={keyRune?.short}><RuneIcon icon={keyRune?.icon ?? legacyIcons[keystone]} name={keyRune?.name ?? keystone} size={52} /><strong>{keyRune?.name ?? keystone}</strong></div>
       </div>
       <div className="tree">
         <span className="tree-name">Outras runas</span>
         {b.runes.slice(1).map((name, i) => {
           const rune = resolve(name);
-          return <div key={`${name}-${i}`} className="rune" title={rune?.short}><RuneIcon icon={rune?.icon} name={rune?.name ?? name} /> {rune?.name ?? name}</div>;
+          return <div key={`${name}-${i}`} className="rune" title={rune?.short}><RuneIcon icon={rune?.icon ?? legacyIcons[name]} name={rune?.name ?? name} /> {rune?.name ?? name}</div>;
         })}
       </div>
       {fallback && <p className="hint rune-note">A fonte não publica um conjunto separado para {ROLE_LABEL.wr[b.role]}; referência usada: runas de {fallback}. Esta configuração é apenas uma referência de outra rota.</p>}

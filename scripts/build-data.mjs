@@ -5,6 +5,7 @@
 import { readFile, readdir, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { hasDuplicates, isPcBuildStyle } from './lib/build-utils.mjs';
+import { buildLevelOrder } from './lib/skill-order.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const P = (...p) => path.join(ROOT, ...p);
@@ -20,6 +21,9 @@ const SPELL_ALIASES = { flash: 'SummonerFlash', ignite: 'SummonerDot', teleport:
 const WR_SPELLS = ['Flash', 'Ignite', 'Smite', 'Heal', 'Barrier', 'Exhaust', 'Ghost', 'Cleanse'];
 // Nomes do Wild Rift que diferem do PC, para reaproveitar o ícone e o nome em português do item do PC.
 const WR_ITEM_ALIASES = { "Lord Dominik's Regard": "Lord Dominik's Regards", 'Navori Quickblades': 'Navori Flickerblade' };
+// IDs exatos no Data Dragon 13.10.1: assets oficiais de itens removidos do PC, ainda presentes no WR.
+const WR_LEGACY_ITEM_ICONS = { Galeforce: '6671', 'Divine Sunderer': '6632', Goredrinker: '6630', 'Duskblade of Draktharr': '6691', 'Gargoyle Stoneplate': '3193', 'Radiant Virtue': '6667' };
+const WR_LEGACY_ITEM_VERSION = '13.10.1';
 
 async function readLines(dir, prefix) {
   const files = (await readdir(P(dir))).filter((f) => f.startsWith(prefix) && f.endsWith('.txt')).sort();
@@ -84,6 +88,7 @@ async function pc() {
     if (strong.includes(champ) || weak.includes(champ)) fail(where, 'campeão listado contra ele mesmo');
 
     const k = rs[0];
+    const levelSkills = skills === '-' ? null : buildLevelOrder(skills.split('>'), 'pc', champ);
     builds[champ] ??= [];
     if (builds[champ].some((b) => b.role === role && (b.style ?? 'default') === style)) fail(where, `rota ${role} com estilo ${style} repetida para ${champ}`);
     builds[champ].push({
@@ -91,7 +96,9 @@ async function pc() {
       ...(source ? { source } : {}),
       role,
       runes: { keystone: k?.id, primaryTree: k?.tree, primary: rs.slice(1, 4).map((r) => r?.id), secondaryTree: rs[4]?.tree, secondary: rs.slice(4).map((r) => r?.id) },
-      spells: sp, skills: skills === '-' ? [] : skills.split('>'), boots, items: its, strong, weak,
+      spells: sp, skills: skills === '-' ? [] : skills.split('>'),
+      ...(levelSkills ? { levelSkills } : {}),
+      boots, items: its, strong, weak,
     });
   }
   const missing = champions.filter((c) => !builds[c.id]).map((c) => c.id);
@@ -99,7 +106,7 @@ async function pc() {
   return { meta, builds, count: Object.keys(builds).length };
 }
 
-async function wr(pcItems, pcChampions) {
+async function wr(pcItems, pcChampions, pcBuilds) {
   const rosterLines = (await readFile(P('data/wr/roster.txt'), 'utf8')).split('\n').map((s) => s.trim()).filter((s) => s && !s.startsWith('#'));
   const pcByName = new Map(pcChampions.map((c) => [norm(c.nameEn), c]));
   const roster = rosterLines.map((name) => {
@@ -125,7 +132,8 @@ async function wr(pcItems, pcChampions) {
     if (!line || line.startsWith('#')) continue;
     const [name, cat] = split(line, '|');
     const pcId = pcItemByName.get(norm(WR_ITEM_ALIASES[name] ?? name)) ?? null;
-    items[name] = { cat, pcId, name: pcId ? pcItems[pcId].name : name };
+    const legacyIconId = pcId ? null : WR_LEGACY_ITEM_ICONS[name] ?? null;
+    items[name] = { cat, pcId, name: pcId ? pcItems[pcId].name : name, ...(legacyIconId ? { iconId: legacyIconId, iconVersion: WR_LEGACY_ITEM_VERSION } : {}) };
   }
   const itemKey = new Map(Object.keys(items).map((n) => [norm(n), n]));
 
@@ -154,9 +162,17 @@ async function wr(pcItems, pcChampions) {
     if (new Set(its).size !== its.length) fail(where, 'item repetido');
     const strong = split(strongTxt), weak = split(weakTxt);
     [...strong, ...weak].forEach((c) => !ids.has(c) && fail(where, `matchup com campeão fora do WR "${c}"`));
+    const pcRole = { baron: 'top', dragon: 'adc', jungle: 'jungle', mid: 'mid', support: 'support' }[role];
+    const pcBuild = (pcBuilds[champ] ?? []).find((b) => b.role === pcRole) ?? (pcBuilds[champ] ?? [])[0];
+    const pcPriority = pcBuild?.skills ?? [];
+    const levelSkills = buildLevelOrder(pcPriority, 'wr', champ);
     builds[champ] ??= [];
     if (builds[champ].some((b) => b.role === role)) fail(where, `rota ${role} repetida para ${champ}`);
-    builds[champ].push({ role, runes, runesFallbackFrom: fallbackRole === '-' ? null : fallbackRole, spells: sp, boots, items: its, strong, weak });
+    builds[champ].push({
+      role, runes, runesFallbackFrom: fallbackRole === '-' ? null : fallbackRole, spells: sp, boots, items: its, strong, weak,
+      ...(levelSkills && pcPriority.length ? { skills: pcPriority, skillSource: 'pc' } : {}),
+      ...(levelSkills ? { levelSkills } : {}),
+    });
   }
   const missing = roster.filter((c) => !builds[c.id]).map((c) => c.id);
   if (missing.length) fail('wr', `campeões sem build: ${missing.join(', ')}`);
@@ -168,7 +184,7 @@ async function main() {
   const p = await pc();
   const pcItems = await readJson('public/data/pc/items.json');
   const pcChampions = await readJson('public/data/pc/champions.json');
-  const w = await wr(pcItems, pcChampions);
+  const w = await wr(pcItems, pcChampions, p.builds);
   if (errors.length) {
     console.error(`\n${errors.length} problema(s) nas builds:\n- ${errors.join('\n- ')}`);
     process.exit(1);
